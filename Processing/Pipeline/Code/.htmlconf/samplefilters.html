@@ -1,0 +1,43 @@
+<!-- DATASET --><!-- DATASET -->
+
+Before this dataset enters the pipeline i.e. preprocessing starts it can be filtered. 
+Samples can be ignored before the data enters the actual pipeline,
+i.e. before preprocessing starts.  If there are samples that should be
+removed, for instance because the TIC is flat this can be achieved by
+adding the samples or groups of samples to
+<code><!-- FILTERFILE -->Home/Data/Meta/samplefilters.tsv<!-- FILTERFILE --></code>. Any
+metadata column in the samplelists (in <code>Home/Data/Meta/</code>) can be
+used.
+<br>
+Current filters:
+<!-- SAMPLEFILTERS --><br><code>Currently no samples are flagged to be removed</code><!-- SAMPLEFILTERS -->
+<!-- FILTEREDSET --><!-- FILTEREDSET -->
+
+
+<div class="card text-bg-secondary bg-opacity-25 text-black" style="width: 100%;">
+    <details>
+    <summary class="card-header">
+	Example “samplefilters.tsv”
+    </summary>
+    <div class="card-body bg-secondary bg-opacity-25">
+	<!-- “C_1” -->
+	<!-- IMGREMOVE --><!-- IMGREMOVE -->
+	<ul>
+	    <li><b>File Name</b> – removes a specific sample in
+		one mode (here: <code>LIPIDS3_20231027_039</code> and  <code>LIPIDS3_20231027_032</code>).</li>
+	    <li> <b>Sample Name</b> –
+		removes a specific sample in all modes (here:
+		<code>C_1</code>).</li>
+	    <li> <b>Sample Type</b> removes all samples of a
+		specific type from all modes (here:
+		<code>QC</code>).</li>
+	    <li> <b>Comment</b> – removes a complete group of
+		samples from all modes (here:
+		<code>Group_04_Blanco_IS</code>).</li>
+	</ul>
+    </div>
+    </details>
+</div>
+
+
+<!-- <h5>Data Filters</h5> -->

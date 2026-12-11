@@ -1,0 +1,11 @@
+variable	value	description
+msconvert	Windows	RAW to mzML conversion (mzXML when the flags in proteowizard.tsv contain --mzXML). This step must be done under Windows changing the value to Linux will have no effect.
+ticplots	Windows	Creation of Total Ion Chromatograms (TICs).
+xcms	Linux	Actual XCMS preprocessing and creation RT correction plots
+eicspreprocessing	Linux	Creation IS Extracted Ion Chromatograms (EICs) after preprocessing (RT from database)
+eicsannotation	Windows	Creation IS and other annotated peaks Extracted Ion Chromatograms (EICs). MS_data.xlsx must exist in $Annotation.
+eicsexported	Windows	Creation Extracted Ion Chromatograms (EICs) for untargeted and other exported peaks. Corresponding tsv must exist in $Annotation
+statistics	Windows	Run statistics pipeline. Reads $Statistics/Data/MS_data.xlsx; when missing it is made from $Annotation/MS_data.xlsx without the blank groups (statistics.tsv)
+eicsstatistics	Windows	Creation EIC plots for most significantly different lipids. Statistics output must be present in Sharing/Statistics
+pptx	Wait	Run makeppt.R. Summarise pipeline results so far in a powerpoint.
+html	Windows|Linux	Run makehtml.R. Summarise pipeline results so far in a 0_README.html files.

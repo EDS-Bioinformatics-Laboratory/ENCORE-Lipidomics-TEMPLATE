@@ -1,0 +1,57 @@
+<!-- HEADERBLOCK --><!-- HEADERBLOCK -->
+<p>
+<h4>The <!-- PROJECTTITLE --><!-- PROJECTTITLE --> LC-MS lipidomics dataset</h4>
+Only Lipidomics Pipeline input data are stored in <code>Home/Data/</code>. Processing
+results are stored in <code>Home/Processing/</code> sub directories.
+</p>
+
+
+<h5>Measurements</h5>
+The data is measured
+on a <!-- MANUFACTURER -->Thermo Scientific<!-- MANUFACTURER -->
+<!-- INSTRUMENT -->Q-Exactive Plus<!-- INSTRUMENT -->
+LC-MS device. Chromatographic separation is done
+on a <!-- PHASES -->Reverse Phase (RP) and Normal Phase (NP)<!-- PHASES -->
+column. Data are measured in
+<!-- SCANMODES -->negative and positive<!-- SCANMODES --> scan mode.
+
+<!-- FILTERSECTION --><!-- FILTERSECTION -->
+<br>
+<br>
+
+<!-- DATASET --><!-- DATASET -->
+<div class="alert alert-primary alert-dismissible fade show" role="alert">
+    <strong>Filters</strong> &mdash; This is the complete dataset. Samples can
+    be left out before each processing step. See the Data directories
+    of the processing directories to see whether filters are applied. 
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+<br>
+
+
+<h5>Data Organisation (Directory Structure)</h5>
+
+<br>
+<!-- : !-- PEAKLISTS --not yet created!-- PEAKLISTS --.<br> -->
+
+<div  class="container border border-1 border-dark">
+    <code>Data/Meta/</code><br>
+    <div class="container">
+	Meta data
+	<!-- METADATA --><!-- METADATA -->
+    </div>
+    
+    <code>Data/Raw/</code><br>
+    <div class="container">
+	Unprocessed measurement data from the instrument
+	<!-- RAWDATA --><!-- RAWDATA -->
+    </div>
+    
+    <code>Data/Processed/</code><br>
+    <div class="container">
+	<!-- MSFORMAT -->mzML<!-- MSFORMAT --> files result of conversion from Raw to <!-- MSFORMAT -->mzML<!-- MSFORMAT -->
+	<!-- PROCESSEDDATA -->Directory is empty. Data can be created by running lipidspipeline.R.<!-- PROCESSEDDATA -->
+    </div>
+</div>
+<!-- FOOTERBLOCK --><!-- FOOTERBLOCK -->

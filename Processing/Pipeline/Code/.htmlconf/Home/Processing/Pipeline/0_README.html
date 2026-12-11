@@ -1,0 +1,277 @@
+<!-- HEADERBLOCK --><!-- HEADERBLOCK -->
+<h3>Support Project: <!-- PROJECTTITLE -->title<!-- PROJECTTITLE --></h3>
+<br>
+<!-- PROJECTDATE -->start date<!-- PROJECTDATE -->
+<br>
+<br>
+
+<h5>Goal</h5>
+Application of the Core Facility Metabolomics
+Lipidomics Pipeline to the <a href="../../Data/0_README.html"><!-- PROJECTTITLE -->title<!-- PROJECTTITLE --> LC-MS lipidomics dataset</a>. These data are measured at the
+<a href="https://www.amc.nl/web/core-facility-metabolomics.htm" target="_blank">
+	Laboratory Genetic Metabolic Diseases (GMD/GMZ)</a> as part of research project:
+<code><!-- PROJECTTITLE -->title<!-- PROJECTTITLE --></code>.
+<br>
+The main outcome of the Core Facility Metabolomics
+Lipidomics Pipeline is a list of identified lipids and their
+relative quantities for the individual samples. This list
+is further analysed by the researcher to answer biological
+questions.
+
+<!-- For more information about <b><-- PROJECTTITLE ->title<-- PROJECTTITLE -></b> and the corresponding data, see: <a href="../../Data/0_README.html">Data</a>.  -->
+<br>
+<br>
+
+
+<h5>Description</h5>
+The complete pipeline consists of the following processing steps:
+<ol start="0">
+    <li> Format Conversion &mdash; Conversion of <code>RAW</code> to <code><!-- MSFORMAT -->mzML<!-- MSFORMAT --></code>. This step calls
+        msconvert part of
+        <a href="https://proteowizard.sourceforge.io/" target="_blank">Proteowizard</a> (a
+        set of open-source, cross-platform software
+        libraries and tools)
+        to convert <!-- MANUFACTURER -->Thermo Scientific<!-- MANUFACTURER --> <code>RAW</code>
+        format LC-MS lipidomics data to <code><!-- MSFORMAT -->mzML<!-- MSFORMAT --></code>. <code><!-- MSFORMAT -->mzML<!-- MSFORMAT --></code> is
+        the input format for the actual processing.</li>
+    <li>
+        Preprocessing &mdash; The Core Facility Metabolomics
+        Lipidomics Pipeline uses an inhouse modified
+        version of the
+        <a href="https://cran.r-project.org/" target="_blank">R</a>
+        <a href="https://www.bioconductor.org/packages/release/bioc/html/xcms.html"
+           target="_blank">XCMS</a> package
+        to process raw signals from the <code><!-- MSFORMAT -->mzML<!-- MSFORMAT --></code>
+        input files into a list of features (peakgrouplist). These
+        features consist of an m/z, Retention time pair with
+        corresponding intensities for each sample. Preprocessing
+        includes chromatographic peak detection, sample alignment and
+        correspondence analysis (aka peak grouping). The
+        <code><!-- PROJECTTITLE -->title<!-- PROJECTTITLE --></code>
+        LC-MS lipidomics dataset was measured in
+        <!-- MODECOUNT -->count<!-- MODECOUNT --> measurement modes
+        (see <a href="../../Data/0_README.html">Data</a>). Preprocessing
+        is done for each of these measurement modes creating
+        <!-- MODECOUNT -->count<!-- MODECOUNT --> peakgroup lists:
+        <!-- MODES2 -->modes<!-- MODES2 -->.</li>
+    <li> Annotation &mdash; Identification of which lipid
+        is responsible for which feature. The Core
+        Facility Metabolomics Lipidomics Pipeline uses our
+        in house developed annotation tool written in
+        <a href="https://nl.mathworks.com/products/matlab.html"
+           target="_blank">Matlab</a> to annotate the
+        <!-- MODECOUNT -->count<!-- MODECOUNT --> peakgroup lists:
+        (<!-- MODES2 -->modes<!-- MODES2 -->). This is done per lipid
+        class. After manually annotating a few initial lipids the tool
+        automatically annotates other lipids for that class. In an
+        iterative process this annotation is manually curated and
+        corrected with automatic additions. After annotation of all
+        classes the annotated lipids are exported as uncorrected and
+        as internal standard corrected responses to a single Excel
+        file: <code>MS_data.xlsx</code>. </li>
+    <li>Statistics Pipeline &mdash; Our
+        <a href="https://github.com/EDS-Bioinformatics-Laboratory/Lipidomics_statistics_v3"
+           target="_blank">statistics pipeline</a> written in
+        <a href="https://cran.r-project.org/" target="_blank">R</a> uses
+        <code>MS_data.xlsx</code> as input to automatically generate
+        statistics and graphs. These give a good impression of the
+        data. Further analysis and biological interpretation is done
+        by the researcher.</li>
+</ol>
+<h5>Reproducible Research</h5>
+<a href="https://github.com/EDS-Bioinformatics-Laboratory/ENCORE" target="_blank">
+    ENCORE</a> &mdash; ENhancing COmputational REproducibility is a
+<a href="https://bioinformaticslaboratory.eu" target="_blank" rel="noopener noreferrer">
+    Bioinformatics Laboratory</a>
+(<a href="https://www.amsterdamumc.nl/nl.htm" target="_blank">Amsterdam UMC</a>) 
+initiative aimed at improving computational reproducibility. ENCORE
+comprises three components (see
+<a href="https://github.com/EDS-Bioinformatics-Laboratory/ENCORE/blob/f4a054f4a462400b0796204dfba78be491e20bc4/1_Step-by-Step-ENCORE-Guide_v13.pdf"
+   target="_blank">1_Step-by-Step-ENCORE-Guide_v13.pdf</a>)
+<b>1 &mdash; The standardized File System Structure (sFSS)</b>. This provides
+a standardized directory structure (template) according to which a
+project should be organized. It provides sections for the background
+information, data, and computations. The sFSS is initialised by cloning
+<a href="https://github.com/EDS-Bioinformatics-Laboratory/ENCORE" target="_blank">
+    https://github.com/EDS-Bioinformatics-Laboratory/ENCORE.git</a>. <b>2 &mdash; The GitHub
+    repository</b>. Git and GitHub provide a system for software
+version control, hosting, and sharing. The repository only
+contains the software and software documentation. <b>3 &mdash; The FSS Navigator</b>. This
+provides a simple web-based navigation page, which provides a guide
+for peers that aim at inspecting the overall structure and content of
+a project.
+<br>
+<br>
+<h5>Reproducible Lipidomics Pipeline Support</h5>
+The description and components above are aimed at
+research projects where code and documentation can differ considerably
+from project to project.  For the current project 
+<code><!-- PROJECTTITLE -->title<!-- PROJECTTITLE --></code> 
+and other Lipidomics Pipeline support projects this is not the
+case. Therefore Lipidomics Pipeline support projects have code and documentation already
+added to the sFSS creating <b>1 &mdash;
+    The standardized File System Structure (sFSS) including shared code
+    and documentation as a single template</b>. The sFSS, shared
+    documentation and code for all Lipidomics Pipeline support
+    projects are initialised by cloning 
+<a href='https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git'
+   target='_blank'>
+    https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git</a>. In
+contrast to Research Projects these Lipidomics Pipeline Support
+projects have no separate GitHub repository associated with them.
+Therefore ENCORE-Lipidomics-TEMPLATE comprises two instead
+of three components.  The second component <b>2 &mdash; 0_PROJECT.html
+    and 0_README.html files</b>. These files are automatically created
+by filling in html templates with project information, settings and
+results. Automatic creation is essential for Lipidomics Pipeline
+Support projects because otherwise the overhead would be too
+much. Like the <b>FSS Navigator</b> it provides simple
+web-based navigation, which is a guide for peers that aim at
+inspecting the overall structure and content of a project. 
+The main reason not to use <b>FSS Navigator</b> is that it uses
+<code>0_PROJECT.md</code> and <code>0_README.md 
+markdown</code> files as input to generate <code>HTML</code> based navigation.
+The <code>markdown</code> files
+turned out to be too limited to present the contents in a clear manner
+(especially for Results pages with many sections). It is easier to directly generate
+<code>HTML</code> without <code>markdown</code> as intermediate
+format.  The filled in sFSS template
+<a href='https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git'
+   target='_blank'>ENCORE-Lipidomics-TEMPLATE.git</a> was created from
+<a href="https://github.com/EDS-Bioinformatics-Laboratory/ENCORE" target="_blank">
+    ENCORE.git</a> Version:
+<code>f4a054f4a462400b0796204dfba78be491e20bc4 (Fri Jul 28 14:04:49
+    2023)</code>. 
+
+<br><br>
+Currently <a href='https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git'
+   target='_blank'>
+    ENCORE-Lipidomics-TEMPLATE</a> only implements ENCORE for the
+    Preprocessing part of the pipeline. The other steps are partially/hardly
+    implemented.
+<ol>
+    <li>Preprocessing &mdash; The pipeline is run from
+	<code>Processing/Pipeline/Code/</code>; the preprocessing code is located in
+	<code>Processing/PreProcessing/Code/</code>. Both
+	fully use the other sFSS directories to read and write. The R
+	code also performs the format conversion and generates
+	<b>0_PROJECT.html
+	    and 0_README.html</b> files for all processing
+	steps. Preprocessing output <!-- MODES2 -->modes<!-- MODES2 --> is also written to
+	<code>Processing/Annotation/</code> as input for the next step.
+    </li>
+    <li>Annotation &mdash; The code is not included 
+	except <code>Processing/Annotation/analyse_MS_data.m</code> which
+	is an interfacing script that calls the actual annotation
+	code. The script can only be run when the annotation code is
+	present at a specific location outside the sFSS. The code does not use the sFSS
+	directories to read and write. All input and output are in
+	<code>Processing/Annotation/</code>
+	by default. The code is
+	not published and not available outside the
+	<a href="https://cfmetabolomics.nl" target="_blank"">Core Facility Metabolomics</a>.
+        However, if results are present i.e. <code>MS_data.xlsx</code> and or  
+        <code>annotated_peakdiagrams/</code> exist
+	they will be included in the <b>0_README.html</b> files. 
+    </li>
+    <li>Statistics Pipeline &mdash; The code consists of a single R script that is hosted on 
+	<a href="https://github.com/EDS-Bioinformatics-Laboratory/Lipidomics_statistics_v3"
+           target="_blank">
+	    https://github.com/EDS-Bioinformatics-Laboratory/Lipidomics_statistics_v3</a>.
+	For convenience a copy of the latest stable version is
+	included in the sFSS at location
+        <code>Processing/Statistics/Code</code>. The script does not use the sFSS
+	directories to read and write. 
+    </li>
+</ol>
+
+<br>
+<br>
+				<!-- 
+
+				     <a href='https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git'
+				     target='_blank'>
+				     ENCORE-Lipidomics-TEMPLATE.git</a>
+				     includes code that uses project specific information supplied by
+				     the researcher and summarises the results generated by the Lipidomics
+				     Pipeline to automatically create a similar web-based navigation
+				     page.
+				     Apart from the data description both code and documentation are the
+				     same from project to project. For that reason Lipidomics Pipeline
+				     support projects use a dedicated sFSS template that contains both the
+				     generic part of the documentation (the description of the Core
+				     Facility Metabolomics Lipidomics Pipeline to analyse LC-MS lipidomics
+				     data) and program code. In contrast to research projects the
+				     Lipidomics Pipeline support projects have no separate GitHub
+				     repository. This template is stored on GitHub
+				     <a href='https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git'
+				     target='_blank'>
+				     https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git</a>. The template was created from the <a href="https://github.com/EDS-Bioinformatics-Laboratory/ENCORE" target="_blank">
+				     ENCORE</a> GitHub repository Version:
+				     <code>f4a054f4a462400b0796204dfba78be491e20bc4 (Fri Jul 28 14:04:49
+				     2023)</code>. For Support Project: 
+				     <code>!-- PROJECTTITLE --title!-- PROJECTTITLE --</code> Version:
+				     <code>!-- GITCOMMIT --commit!-- GITCOMMIT --</code> of
+				     <a href='https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE.git'
+				     target='_blank'>
+				     ENCORE-Lipidomics-TEMPLATE.git</a> was used to initiate the sFSS and it's contents.
+
+
+				     <br><br><br><br><br>
+				     The !-- PROJECTTITLE --title!-- PROJECTTITLE -- data is measured
+				     on a !-- MANUFACTURER --Thermo Scientific!-- MANUFACTURER -- !-- INSTRUMENT --Q-Exactive Plus!-- INSTRUMENT --
+				     LC-MS device. Chromatographic separation is done
+				     on a !-- PHASES --Reverse Phase (RP) and Normal Phase (NP)!-- PHASES --
+				     column. Data are measured in
+				     !-- SCANMODES --negative and positive!-- SCANMODES -- scan mode.
+
+				     <br>
+				     <br>
+				     <h5>Bioinformatician</h5>
+				     !-- BIOINFORMATICIAN --bioinformatician!-- BIOINFORMATICIAN --
+
+
+				     <br>
+				     <br>
+
+				     <div class="card" style="width: 100%;">
+				     <details>
+				     <summary class="card-header">
+				     Files
+				     </summary>
+				     <div class="card-body">
+				     !-- FILELIST --!-- FILELIST --
+				     </div>
+				     </details>
+				     </div>
+
+				     <div class="card text-bg-secondary bg-opacity-25 text-black" style="width: 100%;">
+				     <details>
+				     <summary class="card-header">
+				     Research Project: !-- PROJECTTITLE --title!-- PROJECTTITLE --
+				     </summary>
+				     <div class="card-body">
+				     <h5>Project Goal</h5>
+				     <p>
+				     !-- PROJECTGOAL --goal!-- PROJECTGOAL --
+				     </p>
+				     <h5>Statistical Setup / Data Design</h5>
+				     <p>
+				     !-- PROJECTDESIGN --design!-- PROJECTDESIGN --
+				     </p>
+
+				     <h5>Researcher(s)</h5>
+				     <p>
+				     !-- RESEARCHER --researcher!-- RESEARCHER --
+				     </p>
+				     <h5>Responsible Researcher (PI)</h5>
+				     <p>
+				     !-- RESPONSIBLERESEARCHER --responsible!-- RESPONSIBLERESEARCHER --
+				     </p>
+				     </div>
+				     </details>
+				     </div>
+
+				-->
+
+<!-- FOOTERBLOCK --><!-- FOOTERBLOCK -->

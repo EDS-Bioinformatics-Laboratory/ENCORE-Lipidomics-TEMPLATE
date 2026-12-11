@@ -1,0 +1,31 @@
+<h3>Annotation</h3>
+<p>
+    A peakgroup or feature consists of a m/z, retention time pair with
+    the corresponding intensities for each sample. Annotation 
+    identifies which lipid is responsible for which
+    feature. The Core Facility Metabolomics Lipidomics Pipeline uses
+    our in house developed annotation tool written in
+    <a href="https://nl.mathworks.com/products/matlab.html"
+       target="_blank">Matlab</a> to annotate the
+    <!-- MODECOUNT -->count<!-- MODECOUNT --> peakgroup lists:
+    (<!-- MODES -->modes<!-- MODES -->).
+    
+    This is done per lipid class. After manually annotating a few
+initial lipids the tool automatically annotates other lipids for that
+class. In an iterative process this annotation is manually curated and
+corrected with automatic additions. After annotation of all classes
+the annotated lipids are exported as uncorrected and as internal
+standard corrected responses to a single Excel file:    
+    <code>MS_data.xlsx</code>.
+</p>
+
+<h4>ENCORE standardized File System Structure sFSS</h4>
+
+<p>
+    Our in house developed annotation tool expects input data,
+    settings and annotation script in one directory
+    <code>Processing/Annotation/</code>. However, this directory
+    contains an ENCORE directory structure that contains <code>0_README.html</code>
+    files that describe Data, Settings and
+    Results as if they were placed in the sFSS.
+</p>

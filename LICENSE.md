@@ -1,0 +1,2 @@
+[ENCORE-Lipidomics-TEMPLATE](https://github.com/EDS-Bioinformatics-Laboratory/ENCORE-Lipidomics-TEMPLATE) was created from [ENCORE](https://github.com/EDS-Bioinformatics-Laboratory/ENCORE/) `Version: f4a054f4a462400b0796204dfba78be491e20bc4 (Fri Jul 28 14:04:49 2023)` and like that it is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/?ref=chooser-v1) except  the parts of the code that are built upon [xcms](https://github.com/sneumann/xcms) these are licensed under [GPL](https://www.gnu.org/licenses/gpl-3.0.html).
+

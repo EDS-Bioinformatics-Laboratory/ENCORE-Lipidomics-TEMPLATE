@@ -1,0 +1,2 @@
+variable	value	description
+filters	"Sample.Type!=blank"	"Samples (sample list columns) whose groups are left out of the statistics. When Processing/Statistics/Data/MS_data.xlsx does not exist, the statistics step makes it from Processing/Annotation/MS_data.xlsx and removes, on every sheet, the columns of each group of which no sample passes these filters. An existing Processing/Statistics/Data/MS_data.xlsx is used as it is; delete it to make it again."

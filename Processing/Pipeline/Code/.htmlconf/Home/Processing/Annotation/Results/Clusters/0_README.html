@@ -1,0 +1,61 @@
+<!-- MODES -->modes<!-- MODES -->
+<br>
+<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+    <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off"
+	   data-bs-toggle="collapse" data-bs-target="#collapsePrimary" aria-expanded="true"
+	   aria-controls="collapsePrimary" checked>
+    <label class="btn btn-outline-primary" for="btnradio1">Primary List</label>
+
+    <input type="radio" class="btn-check collapsed" name="btnradio" id="btnradio2" autocomplete="off"
+	   data-bs-toggle="collapse" data-bs-target="#collapseEquivalents" aria-expanded="false"
+	   aria-controls="collapseEquivalents">
+    <label class="btn btn-outline-primary" for="btnradio2">Equivalents</label>
+</div>
+<br>
+<small class="text-secondary"><!-- INSTRUCTIONS --><!-- INSTRUCTIONS --></small>
+<div id="annotationplot">
+    <div class='row'>
+	<div class='column' id='leftplot'>
+	</div>
+	<div class='column' id='rightplot'>
+	</div>
+    </div>
+</div>
+<div class="accordion" id="accordionMSdata">
+    <div id="collapsePrimary" class="accordion-collapse collapse show" data-bs-parent="#accordionMSdata">
+	<div class="accordion-body">
+	    <h5>Annotated Lipids per lipid class</h5>
+	    <!-- SUMTABLE --><!-- SUMTABLE -->	    
+	</div>
+    </div>
+    <div id="collapseEquivalents" class="accordion-collapse collapse" data-bs-parent="#accordionMSdata">
+        <div class="accordion-body">
+	    <h5>Annotated Lipids per lipid class</h5>
+	    <!-- SUMEQUIVALENTS --><!-- SUMEQUIVALENTS -->
+	</div>
+    </div>
+</div>
+
+<script>
+ function showAnnotation(url,caption,id) {
+     
+     var x = document.getElementById(id);
+     // alert("Row index is: " + tag + " " + encodeURI(url) + " " + column + " " + adduct);
+     //     x.innerHTML = tag;
+     if(url === "")
+	 x.innerHTML = "<div class='alert alert-warning' role='alert'>" +
+		       "  <b>No Plot for</b>:<br>\n" + caption +
+		       "</div>"
+     else
+	 x.innerHTML = 		
+	     "    <figure class='figure'>\n" +
+	     "      <a href='" + url +"'><img src='" + url +
+	     "' width=100%></a>\n" +
+	     "      <figcaption class='figure-caption'>" + caption + "</figcaption>\n" +
+	     "    </figure>\n";
+     
+ }
+ window.onload = function() {
+     <!-- MYFUNCTIONCALL --><!-- MYFUNCTIONCALL -->
+ };
+</script>

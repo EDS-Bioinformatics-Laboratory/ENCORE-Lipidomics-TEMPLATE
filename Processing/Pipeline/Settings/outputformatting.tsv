@@ -1,0 +1,4 @@
+variable	value	description
+groupcolors	TRUE	If TRUE plots are colored by group. FALSE should color the plots by sample, but coloring by sample is not implemented (yet), so plots are always colored by group.
+figcolumns	2	Sets the number of columns for figures of individual samples or lipids in HTML. E.g. Total Ion Current plots for individual samples. For large sets it might be better to use a bigger value. Figures can always be opened (enlarged) by clicking them.
+clusterrows	12	Number of rows on the Cluster Sizes slide (PowerPoint). If empty this is the number of lipid clusters: two long columns (Class and Size) that usually do not fit on the slide. With a value the two columns are folded to this length.

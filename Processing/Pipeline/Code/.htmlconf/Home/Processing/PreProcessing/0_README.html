@@ -1,0 +1,22 @@
+<h3>Preprocessing</h3>
+<p>
+    The Core Facility Metabolomics
+    Lipidomics Pipeline uses an inhouse modified
+    version of the
+    <a href="https://cran.r-project.org/" target="_blank">R</a>
+    <a href="https://www.bioconductor.org/packages/release/bioc/html/xcms.html"
+       target="_blank">XCMS</a> package
+    to process raw signals from the <code><!-- MSFORMAT -->mzML<!-- MSFORMAT --></code>
+    input files into a list of features (peakgrouplist). These
+    features consist of an m/z, Retention time pair with
+    corresponding intensities for each sample. Preprocessing
+    includes chromatographic peak detection, sample alignment and
+    correspondence analysis (aka peak grouping). The
+    <code><!-- PROJECTTITLE -->title<!-- PROJECTTITLE --></code>
+    LC-MS lipidomics dataset was measured in
+    <!-- MODECOUNT -->count<!-- MODECOUNT --> measurement modes
+    (see <a href="Data/0_README.html">Data</a>). Preprocessing
+    is done for each of these measurement modes creating
+    <!-- MODECOUNT -->count<!-- MODECOUNT --> peakgroup lists:
+    <!-- MODES -->modes<!-- MODES -->.
+</p>

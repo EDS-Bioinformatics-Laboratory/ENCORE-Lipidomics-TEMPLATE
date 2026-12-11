@@ -1,0 +1,14 @@
+Package: lipidsencore
+Type: Package
+Title: General functions used by lipidspipeline
+Version: 0.1.0
+Author: Adrie Dane <a.d.dane@amsterdamumc.nl>
+Maintainer: Adrie Dane <a.d.dane@amsterdamumc.nl>
+Description: Functions used by lipidspipeline.R of the ENCORE lipidomics template:
+    paths in the ENCORE sFSS, preprocessing with xcms, extracted ion chromatograms,
+    input for annotation and statistics, and the html pages and PowerPoint summary.
+License: CC BY-NC-SA 4.0
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1

@@ -1,0 +1,4 @@
+variable	value	description
+ylimits	all	"A character string specifying the y-axis limits: ""all"", ""group"", or ""sample"". Defaults to ""all"""
+forceall	FALSE	A logical value indicating whether to force re-computation of TICs even if a saved file exists. Defaults to FALSE.
+forceimg	TRUE	A logical value indicating whether to force re-creation of TIC plots even if existing ones are found (the TICs themselves are not recomputed).

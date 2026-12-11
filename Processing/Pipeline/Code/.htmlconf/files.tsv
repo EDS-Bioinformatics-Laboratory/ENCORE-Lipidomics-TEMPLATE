@@ -1,0 +1,30 @@
+name	description	header	order	group	attributes	link
+xset_only_mode.Rdata	xcmsSet data object after peak detection	Intermediate Results	2	moderesults		
+xset2_mode.Rdata	xcmsSet data object after retention time correction and blank interpolation (rtcorr, interpblank in xcms.tsv); the same as xset_only when rtcorr is off	Intermediate Results	3	moderesults		
+xset3_only_mode.Rdata	xcmsSet data object after peak grouping	Intermediate Results	4	moderesults		
+xsetfinal_only_mode.Rdata	xcmsSet data object after peak filling	Intermediate Results	5	moderesults		
+raw_datamode.Rdata	OnDiskMSnExp data object used for TIC plots	Intermediate Results	6	moderesults		
+reporttab_only_mode.RData	Final Peak List as a data.frame	Intermediate Results	7	moderesults		
+TICs_mode.Rdata	Total Ion Current (TIC) Chromatograms of all samples, data for the TIC plots	Intermediate Results	8	moderesults		
+EICs_mode.Rdata	Extracted Ion Chromatograms of the internal standards, data for the IS plots	Intermediate Results	9	moderesults		
+peakgrouplist_mode.txt	Final Peak List as a tab separated text file	Peak List	1	moderesults	download	
+RTplotmode.png	Retention Time Correction plot	Plots	10	moderesults		
+TICsplotmode.png	Total Ion Current (TIC) Chromatogram for all samples	Plots	11	moderesults		
+TICs	Total Ion Current (TIC) Chromatograms for each sample	Directories	12	moderesults		
+ISs	Internal standard plots	Directories	13	moderesults		
+Rplots.pdf	Retention Time Correction plot (alternative version)	Other	14	moderesults		
+NP_Neg	Results Normal Phase Negative	Directories	3	results		NP_Neg/index.html
+NP_Pos	Results Normal Phase Positive	Directories	4	results		NP_Pos/index.html
+RP_Neg	Results Reversed Phase Negative	Directories	5	results		RP_Neg/index.html
+RP_Pos	Results Reversed Phase Positive	Directories	6	results		RP_Pos/index.html
+project.pptx	Preprocessing/Annotation Summary. New slides in Automatic (underscored) version can be copied to here. They will not be overwritten.	Powerpoint	1	results		
+_project.pptx	Automatically generated Preprocessing/Annotation summary. This file will be overwritten everytime makeppt.R is run.	Powerpoint	2	results		
+0_PROJECT.md	This file contains basic project information and is shown by default in the FSS Navigator.	files	1	home		
+0_PROJECT.html	HTML version of 0_PROJECT.md	files	2	home		
+Meta	Samplelists and Project Template	Directories	1	data		
+Processed	<!-- MSFORMAT -->mzML<!-- MSFORMAT --> files converted from RAW instrument files	Directories	3	data		
+Raw	Empty Directory. Measurements Thermo Scientific Q-Exactive Plus LC-MS device. One file per sample are normally not placed here but in the location from the sample lists.	Directories	2	data		
+logging.RData	Run Information	Helper Files	7	results		
+samplelist_NP.csv	Samplelist Normal Phase	Samplelists	1	metadata		
+samplelist_RP.csv	Samplelist Reversed Phase	Samplelists	2	metadata		
+logging.json	Run Information json version for reading in programs or scripts not written in R	Helper Files	8	results		

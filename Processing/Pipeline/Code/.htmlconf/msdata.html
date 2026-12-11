@@ -1,0 +1,63 @@
+<h4>Annotated Peaklist</h5>
+    <a href="<!-- FILELINK --><!-- FILELINK -->">
+    <!-- FILE --><!-- FILE --></a>
+<br>
+<br>
+<div class="accordion" id="accordionMSdata">
+    <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+	<input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off"
+	       data-bs-toggle="collapse" data-bs-target="#collapsePrimary" aria-expanded="true"
+	       aria-controls="collapsePrimary" checked>
+	<label class="btn btn-outline-primary" for="btnradio1">Primary List</label>
+
+	<input type="radio" class="btn-check collapsed" name="btnradio" id="btnradio2" autocomplete="off"
+	       data-bs-toggle="collapse" data-bs-target="#collapseEquivalents" aria-expanded="false"
+	       aria-controls="collapseEquivalents">
+	<label class="btn btn-outline-primary" for="btnradio2">Equivalents</label>
+    </div>
+    <div id="collapsePrimary" class="accordion-collapse collapse show" data-bs-parent="#accordionMSdata">
+	<div class="accordion-body">
+	    List with individual metabolite quantities per sample and
+	    normalized to the corresponding internal standard - if
+	    available - and otherwise to the default internal
+	    standard. Since mass spectrometric analysis typically
+	    yields multiple peaks for a single metabolite (in terms of
+	    column, ion mode, charge and adduct), the primary list
+	    only contains the quantities based on the most
+	    stable/reliable feature for that specific compound.
+	    <br>
+	    <br>
+	    <b>Number of annotated lipids: <!-- NLIPIDS --><!-- NLIPIDS --></b>
+	    <br>
+	    <br>
+	    <h5>Annotated Lipids per sample</h5>
+	    <br>
+	    <!-- GROUPTABLE --><!-- GROUPTABLE -->
+	    <h5>Annotated Lipids per lipid class</h5>
+	    <!-- SUMTABLE --><!-- SUMTABLE -->
+	</div>
+    </div>
+    <div id="collapseEquivalents" class="accordion-collapse collapse" data-bs-parent="#accordionMSdata">
+        <div class="accordion-body">
+	    
+	    List with individual metabolite quantities per sample and
+	    normalized using the corresponding internal standard - if
+	    available - and otherwise the default internal
+	    standard. This list with equivalent features contains the
+	    metabolite quantities that are based on all alternative
+	    features (in terms of column, ion mode, charge and adduct)
+	    for a specific species and that were not included in the
+	    primary list.
+	    <br>
+	    <br>
+	    <b>Number of annotated lipids: <!-- NEQUIV --><!-- NEQUIV --></b>
+	    <br>
+	    <br>
+	    <h5>Annotated Lipids per sample</h5>
+	    <br>
+	    <!-- GROUPEQUIVALENTS -->fghgdrjyudruurty<!-- GROUPEQUIVALENTS -->
+	    <h5>Annotated Lipids per lipid class</h5>
+	    <!-- SUMEQUIVALENTS --><!-- SUMEQUIVALENTS -->
+	</div>
+    </div>
+</div>

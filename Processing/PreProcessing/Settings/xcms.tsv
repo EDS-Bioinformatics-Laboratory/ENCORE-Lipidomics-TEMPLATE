@@ -1,0 +1,14 @@
+variable	value	description
+ppm	2	Peak Finding  maximal tolerated m/z deviation in consecutive scans in parts per million (ppm)
+peakwidth	6;60	Expected approximate peak width in chromatographic space. Given as a range (min; max) in seconds.
+snthresh	3	Peak Finding signal to noise ratio cutoff
+prefilter	3;5000	This parameter includes two arguments (k;I). k indicates the minimum number of scan points needed in each peak; I indicates the intensity of each point where we consider regions of interests to be peaks. 
+minFraction	0.5	NOT USED Peak Grouping minimum defining the minimum fraction of samples in at least one sample group in which the peaks have to be present to be considered as a peak group (feature).
+minFraction2	0.8	Peak Grouping minimum defining the minimum fraction of samples in at least one sample group in which the peaks have to be present to be considered as a peak group (feature). 2nd pass
+bandwidth	5	Peak Grouping  defining the bandwidth (standard deviation of the smoothing kernel) to be used. This argument is passed to the density() method.
+binSize	3	Peak Grouping: m/z bin width in ppm (3 or 4; other values give 3). The modified XCMS groups peaks in fixed m/z bins of this width in steps of half a bin (m/z 150-2000), instead of slices with a fixed width in m/z.
+center	0	"the index of the sample all others will be aligned to. If center==0, the sample with the most peaks is chosen as default. If center==-1, the middle QC sample is chosen. If there are only QC samples at the start or end of the run it depends on the value of noncenterQC."
+noncenterQC	TRUE	"If center==-1 and there is no central QC noncenterQC TRUE: take first QC after the study samples if that doesn't exist take QC before study samples. FALSE: set center==0, i.e. take the sample with most peaks "
+interpblank	TRUE	Interpolate Retention Times for Blank Samples (only together with retention time correction, see rtcorr)
+meaorder	File	"A character string options (Date.Order or File) specifying the column name in `phenoData` on which to sort the samples. If empty, the samples are processed in the original order."
+rtcorr	TRUE|TRUE|TRUE|TRUE	Per mode NP_Neg|NP_Pos|RP_Neg|RP_Pos. When FALSE: skip retention time correction. Always 4 values absent modes are ignored.

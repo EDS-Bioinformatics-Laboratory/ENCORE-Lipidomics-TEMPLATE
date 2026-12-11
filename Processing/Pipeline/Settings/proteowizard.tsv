@@ -1,0 +1,4 @@
+variable	value	description
+msconvert	C:\Program Files\ProteoWizard\ProteoWizard3\msconvert.exe	Executable including full path.
+flags	"--zlib --filter ""peakPicking vendor msLevel=1-1"""	Command line options which  control the output format (order matters). 
+datadir	G:\divg\GMZ\Exploris\Lipids\data files;G:\divg\GMZ\Xcalibur\LIPIDS\data files;G:\divg\GMZ\Xcalibur 3\LIPIDS\data files;L:\Basic\divg\GMZ\Xcalibur Archief\LIPIDS\data files	Normally the RAW files are in locations set in the sample lists. If these locations do not exist or the RAW files are not present msconvert will look in alternative locations. These locations are defined by this variable as a semicolon separated list. 

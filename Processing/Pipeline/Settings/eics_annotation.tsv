@@ -1,0 +1,9 @@
+variable	value	description
+mz_delta	0.05	Chromatograms will be extracted for masses between m/z - mz_delta and m/z + mz_delta
+RT_delta	25	Chromatograms will be drawn between RT - RT_delta and RT + RT_delta
+RT_deltacalc		"Chromatograms will be calculated between RT - RT_deltacalc and RT + RT_deltacalc. If empty full RT range will be used. If RT_deltacalc < max(RT_delta,25) it will automatically be changed to max(RT_delta,25)"
+correctedRT	TRUE	Corrected Retention Time. If FALSE: use Retention time before correction. Changing this value only has an effect when EICs are calculated (first time or forceall=TRUE).
+forceimg	TRUE	force image recreation even if images already exist EICs won't be recalculated but different RT_deltas can be used in figures
+forceall	FALSE	recalculate EICs and overwrite images if they already exist
+other		Other annotated lipids for which to get extracted ion chromatograms list ; or | separated
+filters	"Sample.Type!=blank,technical"	List of filters to select samples based on phenoData

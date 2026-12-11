@@ -1,0 +1,109 @@
+<h4><!-- LIST --><!-- LIST --></h4>
+<!-- TABS --><!-- TABS -->
+<br>
+<h4>PDF report</h4>
+<a href="<!-- OUTDIR --><!-- OUTDIR -->/Lipidomics_analysis_group_comparison.pdf">Lipidomics_analysis_group_comparison.pdf</a>
+<br>
+<br>
+<div class="accordion" id="accordionMSdata">
+    <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+	<input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off"
+	       data-bs-toggle="collapse" data-bs-target="#collapseTop10" aria-expanded="true"
+	       aria-controls="collapseTop10" checked>
+	<label class="btn btn-outline-primary" for="btnradio1">Top10 List</label>
+
+	<input type="radio" class="btn-check collapsed" name="btnradio" id="btnradio2" autocomplete="off"
+	       data-bs-toggle="collapse" data-bs-target="#collapsePlots" aria-expanded="false"
+	       aria-controls="collapsePlots">
+	<label class="btn btn-outline-primary" for="btnradio2">Plots</label>
+    </div>
+    <div id="collapseTop10" class="accordion-collapse collapse show" data-bs-parent="#accordionMSdata">
+<br>
+<div id="eicplot">
+    
+</div>
+<!-- TOP10 --><!-- TOP10 -->
+    </div>
+    <div id="collapsePlots" class="accordion-collapse collapse" data-bs-parent="#accordionMSdata">
+        <div class="accordion-body">
+	    <span class="text-secondary fs-6">To enlarge these plots: click corresponding caption</span>
+	    <table class="table table-sm table-borderless">
+		<tr>
+		    <td>
+			<a href="<!-- OUTDIR --><!-- OUTDIR -->/_All statistical plots and data/PCA Group.pdf" target="_blank">
+			    <figure class='figure'>
+				<embed
+				    type="application/pdf"
+					  src="<!-- OUTDIR --><!-- OUTDIR -->/_All statistical plots and data/PCA Group.pdf"
+					  width="506px"
+					  height="506px">
+				<figcaption class='figure-caption'>PCA Scores plot</figcaption>
+			    </figure>
+			</a>
+		    </td>
+		    <td>
+			<a href="<!-- OUTDIR --><!-- OUTDIR -->/_All statistical plots and data/Volcano plot 1.pdf" target="_blank">
+			    <figure class='figure'>
+				<embed
+				    type="application/pdf"
+					  src="<!-- OUTDIR --><!-- OUTDIR -->/_All statistical plots and data/Volcano plot 1.pdf"
+					  width="714px"
+					  height="506px">
+				<figcaption class='figure-caption'>Volcano plot</figcaption>
+			    </figure>
+			</a>
+			<!-- 
+			     <figure class='figure'>
+			     <embed
+			     type="application/pdf"
+			     src="<!-- OUTDIR --><!-- OUTDIR -->/_All statistical plots and data/PLS-DA Group.pdf"
+			     width="506px"
+			     height="506px">
+			     <figcaption class='figure-caption'>PLS-DA Scores plot</figcaption>
+			     </figure>
+			-->
+			<!-- org sizes 585 415 -->
+		    </td>
+		</tr>
+		<tr>
+		    <td colspan="2">
+			<a href="<!-- OUTDIR --><!-- OUTDIR -->/_All statistical plots and data/Heatmap sorted on p-value and FC.pdf" target="_blank">
+			    <figure class='figure'>
+				<embed
+				    type="application/pdf"
+					  src="<!-- OUTDIR --><!-- OUTDIR -->/_All statistical plots and data/Heatmap sorted on p-value and FC.pdf"
+					  width="1220px"
+					  height="506px">
+				<figcaption class='figure-caption'>Heatmap sorted on p-value and FC</figcaption>
+			    </figure>
+			</a>
+		    </td>
+		</tr>
+	    </table>
+	</div>
+    </div>
+</div>
+
+<script>
+ function showEIC(url,caption,id) {
+     
+     var x = document.getElementById(id);
+     // alert("Row index is: " + tag + " " + encodeURI(url) + " " + column + " " + adduct);
+     //     x.innerHTML = tag;
+     if(url === "")
+	 x.innerHTML = "<div class='alert alert-warning' role='alert'>" +
+		       "  <b>No Plot for</b>:<br>\n" + caption +
+		       "</div>"
+		       else
+			   x.innerHTML = 		
+			       "    <figure class='figure'>\n" +
+			       "      <a href='" + url +"'><img src='" + url +
+			       "' width=100%></a>\n" +
+			       "      <figcaption class='figure-caption'>" + caption + "</figcaption>\n" +
+			       "    </figure>\n";
+     
+ }
+ window.onload = function() {
+     <!-- MYFUNCTIONCALL --><!-- MYFUNCTIONCALL -->
+ };
+</script>
