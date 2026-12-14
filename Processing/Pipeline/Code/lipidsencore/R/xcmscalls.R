@@ -224,10 +224,11 @@ draw.eic <- function(EICs, idx, RT_delta = 50, ttl = NULL,
 #' @param mode Measurement mode: "NP_Neg", "NP_Pos", "RP_Neg", or "RP_Pos".
 #' @param processing Processing stage: "preprocessing", "annotation", or "statistics".
 #' @param corrected Boolean indicating whether to use corrected retention times.
-#' @param mz_delta Tolerance for m/z extraction (m/z - mz_delta to m/z + mz_delta). Used when
-#'   `mz_ppm` is NULL.
-#' @param mz_ppm Tolerance for m/z extraction in ppm of the m/z (m/z +- m/z * mz_ppm / 1e6).
-#'   Default NULL: use `mz_delta`.
+#' @param mz_delta Tolerance for m/z extraction (m/z - mz_delta to m/z + mz_delta). With
+#'   `mz_widen`, only for lipids without a matching xcms peak group (see `xcms_mzranges()`).
+#' @param mz_widen If not NULL: extract each lipid over the m/z range of the detected peaks of
+#'   its xcms peak group, widened by this factor around its centre (`xcms_mzranges()`).
+#'   Default NULL: m/z +- mz_delta for every lipid.
 #' @param RT_deltacalc Tolerance for retention time extraction. If this range is larger than the scan range, the complete range is returned.
 #' @param grouplabels Labels to select sample groups
 #' @param filters A list containing two sublists: `include` and `exclude`. 
@@ -254,7 +255,7 @@ draw.eic <- function(EICs, idx, RT_delta = 50, ttl = NULL,
 #'                 corrected = TRUE, mz_delta = 0.05, RT_deltacalc = NULL, filters = filters)
 #' print(EICs)
 getEICs <- function(pth, mode = NULL, processing = "preprocessing",
-                    corrected = TRUE, mz_delta = 0.05, mz_ppm = NULL, RT_deltacalc = NULL,
+                    corrected = TRUE, mz_delta = 0.05, mz_widen = NULL, RT_deltacalc = NULL,
                     grouplabels = NULL,
                     filters = list(include = list(), exclude = list()),
                     srt = "p_value", nlipids = 10, other = NULL,
@@ -313,8 +314,8 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
   
   # Set up mz and RT ranges
   EICs$df <- lipids
-  halfwidth <- if (length(mz_ppm) == 1 && !is.na(mz_ppm)) EICs$mz * mz_ppm / 1e6 else mz_delta
-  EICs$mzr <- cbind(EICs$mz - halfwidth, EICs$mz + halfwidth)
+  # m/z +- mz_delta; with mz_widen replaced per mode by the m/z ranges of the xcms peak groups
+  EICs$mzr <- cbind(EICs$mz - mz_delta, EICs$mz + mz_delta)
   if (!is.null(RT_deltacalc)) {
     EICs$rtr <- cbind(EICs$RT - RT_deltacalc, EICs$RT + RT_deltacalc)
   } else {
@@ -380,6 +381,14 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
     }
 
     mode_indices <- which(mode == EICs$mode)
+    if (!is.null(mz_widen)) {
+      # peak groups exist only after grouping: without them (corrected = FALSE) use the final xcmsSet
+      xg <- if (length(xset@groupidx) > 0) xset else loadxset(pth, mode, step = "fill")
+      win <- xcms_mzranges(xg, EICs$mz[mode_indices], EICs$RT[mode_indices],
+                           widen = mz_widen, mz_delta = mz_delta)
+      EICs$mzr[mode_indices, ] <- as.matrix(win[, c("mzmin", "mzmax")])
+      EICs$mzwindow <- rbind(EICs$mzwindow, cbind(name = EICs$name[mode_indices], win))
+    }
     if(testmode == FALSE) {
       if (is.null(RT_deltacalc)) {
         EICs$rtr[mode_indices, ] <- rep(range(unlist(xset@rt$corrected[sample_indices])),
@@ -409,6 +418,11 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
   EICs$ttl <- sprintf("%s m/z = %0.2f RT%s = %0.0f seconds %s",
                       EICs$label, EICs$mz, suffix, EICs$RT, modeformat(EICs$mode, 0))
   
+  if (!is.null(EICs$mzwindow)) {
+    message("getEICs: m/z ranges of the chromatograms")
+    print(EICs$mzwindow, row.names = FALSE, digits = 8)
+  }
+
   EICs <- EICs_addintensities(EICs)
   # "corrected" retention times only when the correction ran for every mode
   EICs$corrected <- corrected &&
@@ -459,6 +473,58 @@ rawEICs <- function(xset, mzrange, rtrange = NULL,
       m
     })
   })
+}
+
+#' m/z Ranges of xcms Peak Groups for Extracted Ion Chromatograms
+#'
+#' For every m/z and retention time (as in MS_data: the median m/z and retention time of an
+#' xcms peak group) the matching peak group of `xset` is looked up: the nearest group within
+#' `mz_tol` and `rt_tol`. Its m/z range is that of its detected peaks (filled peaks have no m/z
+#' range of their own): from the smallest `mzmin` to the largest `mzmax`, the m/z values of the
+#' centroids the peaks were built from, over all samples. This range is widened by the factor
+#' `widen` around its centre. Without a matching group, or with fewer than `min_peaks` detected
+#' peaks, the range is m/z +- `mz_delta`.
+#'
+#' @param xset An `xcmsSet` with peak groups, or NULL (then every range is m/z +- `mz_delta`).
+#' @param mz Numeric vector with the m/z values.
+#' @param rt Numeric vector with the retention times [s].
+#' @param widen Factor by which the m/z range of the detected peaks is widened. Default 1.5.
+#' @param mz_delta Half width of the range when there is no matching group. Default 0.0025.
+#' @param mz_tol,rt_tol Largest difference in m/z and retention time [s] with the median of a
+#'   peak group. Defaults 0.001 and 2.
+#' @param min_peaks Fewest detected peaks for using the range of the group. Default 3.
+#'
+#' @return A data frame with one row per m/z: `mz`, `RT`, `mzmin`, `mzmax`, `ppm` (width of the
+#'   range), `group` (index in `xset@groups`, NA without a match), `peaks` (detected peaks of the
+#'   group) and `source` ("xcms" or "mz_delta").
+#' @export
+#'
+xcms_mzranges <- function(xset, mz, rt, widen = 1.5, mz_delta = 0.0025,
+                          mz_tol = 0.001, rt_tol = 2, min_peaks = 3) {
+  grp <- if (!is.null(xset) && length(xset@groupidx) > 0) xset@groups else NULL
+  out <- data.frame(mz = mz, RT = rt, mzmin = mz - mz_delta, mzmax = mz + mz_delta,
+                    ppm = NA_real_, group = NA_integer_, peaks = 0L, source = "mz_delta")
+  for (i in seq_along(mz)) {
+    if (is.null(grp) || is.na(mz[i]) || is.na(rt[i])) next
+    dmz <- abs(grp[, "mzmed"] - mz[i])
+    drt <- abs(grp[, "rtmed"] - rt[i])
+    ok <- which(dmz <= mz_tol & drt <= rt_tol)
+    if (length(ok) == 0) next
+    g <- ok[which.min(dmz[ok] / mz_tol + drt[ok] / rt_tol)]
+    p <- setdiff(xset@groupidx[[g]], xset@filled)
+    out$group[i] <- g
+    out$peaks[i] <- length(p)
+    if (length(p) < min_peaks) next
+    lo <- min(xset@peaks[p, "mzmin"])
+    hi <- max(xset@peaks[p, "mzmax"])
+    centre <- (lo + hi) / 2
+    half <- (hi - lo) / 2 * widen
+    out$mzmin[i] <- centre - half
+    out$mzmax[i] <- centre + half
+    out$source[i] <- "xcms"
+  }
+  out$ppm <- (out$mzmax - out$mzmin) / out$mz * 1e6
+  out
 }
 
 #' Add intensities from EICs$df to EICs
@@ -709,8 +775,8 @@ readphenodata <- function(metadir, data, mode, type = "basenames") {
 #' @param grouplabels Selected sample groups. Default is NULL.
 #' @param nlipids Number of top lipids to get EICs for from the league table. Default is 10.
 #' @param stat Statistic to use. Default is "p_value".
-#' @param mz_delta Extract between mz - mz_delta and mz + mz_delta. Default is 0.05. Used when mz_ppm is NULL.
-#' @param mz_ppm Extract between mz - mz * mz_ppm / 1e6 and mz + mz * mz_ppm / 1e6. Default is NULL (use mz_delta).
+#' @param mz_delta Extract between mz - mz_delta and mz + mz_delta. Default is 0.05. With mz_widen only for lipids without a matching xcms peak group.
+#' @param mz_widen If not NULL: extract over the m/z range of the detected peaks of the lipid's xcms peak group, widened by this factor (see `xcms_mzranges()`). Default is NULL.
 #' @param RT_delta Plot between RT - RT_delta and RT + RT_delta. Default is 25.
 #' @param RT_deltacalc Calculate between RT - RT_delta and RT + RT_delta. Default is NULL (full RT range).
 #' @param corrected Logical. Use corrected retention times if TRUE. Default is TRUE.
@@ -730,7 +796,7 @@ readphenodata <- function(metadir, data, mode, type = "basenames") {
 makeEICplots <- function(pth, mode, processing = "preprocessing",
                          outdir = "EICs", force = FALSE, forceimg = FALSE,
                          srt = "p_value", grouplabels = NULL,
-                         nlipids = 10, stat = "p_value", mz_delta = 0.05, mz_ppm = NULL,
+                         nlipids = 10, stat = "p_value", mz_delta = 0.05, mz_widen = NULL,
                          RT_delta = 25, RT_deltacalc =NULL,
                          corrected = TRUE, normalised = FALSE,
                          filters = list(include = list(), exclude = list()),
@@ -778,17 +844,17 @@ makeEICplots <- function(pth, mode, processing = "preprocessing",
         print(grouplabels)
         EICs <- getEICs(pth, processing = processing, corrected = corrected,
                         grouplabels = grouplabels, 
-                        srt = srt, mz_delta = mz_delta, mz_ppm = mz_ppm, RT_delta = RT_deltacalc, nlipids = nlipids,
+                        srt = srt, mz_delta = mz_delta, mz_widen = mz_widen, RT_delta = RT_deltacalc, nlipids = nlipids,
                         filters = filters)
       } else if (processing %in% c("preprocessing","annotation")) {
         EICs <- getEICs(pth, mode = mode, processing = processing, corrected = corrected,
-                        mz_delta = mz_delta, mz_ppm = mz_ppm, 
+                        mz_delta = mz_delta, mz_widen = mz_widen, 
                         RT_delta = RT_deltacalc, other = other,
                         filters = filters)
       }
     } else {
       EICs <- getEICs(pth, processing = exported_peaks, corrected = corrected,
-                      mz_delta = mz_delta, mz_ppm = mz_ppm, 
+                      mz_delta = mz_delta, mz_widen = mz_widen, 
                       RT_delta = RT_deltacalc,
                       filters = filters)
     }
