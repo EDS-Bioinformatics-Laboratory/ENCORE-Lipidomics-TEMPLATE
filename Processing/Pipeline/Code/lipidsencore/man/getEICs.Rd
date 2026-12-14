@@ -10,6 +10,7 @@ getEICs(
   processing = "preprocessing",
   corrected = TRUE,
   mz_delta = 0.05,
+  mz_ppm = NULL,
   RT_deltacalc = NULL,
   grouplabels = NULL,
   filters = list(include = list(), exclude = list()),
@@ -28,7 +29,11 @@ getEICs(
 
 \item{corrected}{Boolean indicating whether to use corrected retention times.}
 
-\item{mz_delta}{Tolerance for m/z extraction.}
+\item{mz_delta}{Tolerance for m/z extraction (m/z - mz_delta to m/z + mz_delta). Used when
+`mz_ppm` is NULL.}
+
+\item{mz_ppm}{Tolerance for m/z extraction in ppm of the m/z (m/z +- m/z * mz_ppm / 1e6).
+Default NULL: use `mz_delta`.}
 
 \item{RT_deltacalc}{Tolerance for retention time extraction. If this range is larger than the scan range, the complete range is returned.}
 
@@ -56,6 +61,8 @@ A list containing Extracted Ion Chromatograms.
 \description{
 This function retrieves and processes Extracted Ion Chromatograms (EICs) based on the provided parameters.
 The filters argument allows inclusion and exclusion criteria to be specified for sample selection.
+The chromatograms are extracted with `rawEICs()`: the intensities within the exact m/z range,
+read from the data files.
 }
 \examples{
 filters <- list(

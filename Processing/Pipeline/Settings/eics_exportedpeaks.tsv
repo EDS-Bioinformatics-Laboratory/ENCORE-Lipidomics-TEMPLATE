@@ -1,5 +1,6 @@
 variable	value	description
-mz_delta	0.05	Chromatograms will be extracted for masses between m/z - mz_delta and m/z + mz_delta
+mz_delta	0.05	Chromatograms will be extracted for masses between m/z - mz_delta and m/z + mz_delta (exact m/z range). Used when mz_ppm is empty
+mz_ppm	5	Chromatograms will be extracted for masses between m/z - m/z * mz_ppm / 1e6 and m/z + m/z * mz_ppm / 1e6 (measured m/z). If empty mz_delta will be used
 RT_delta	10	Chromatograms will be drawn between RT - RT_delta and RT + RT_delta
 RT_deltacalc		"Chromatograms will be calculated between RT - RT_deltacalc and RT + RT_deltacalc. If empty full RT range will be used. If RT_deltacalc < max(RT_delta,25) it will automatically be changed to max(RT_delta,25)"
 correctedRT	TRUE	Retention Time

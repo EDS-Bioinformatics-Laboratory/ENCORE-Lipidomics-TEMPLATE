@@ -169,7 +169,7 @@ draw.eic <- function(EICs, idx, RT_delta = 50, ttl = NULL,
       eic[[idx]][[sampidx]][, 2]
       #      eic[[idx]][[sampidx]][rtidx, 2]
     }
-    ydata[ydata < .Machine$double.eps] <- NA
+    # scans without a centroid in the m/z range are 0 and drawn as 0 (not as a gap)
     # ydata[ydata > maxint] <- NA
     points(xdata, ydata, type = "l", col = group_colors[[classes[sampidx]]], lwd = 2, xpd = FALSE)
   }
@@ -217,12 +217,17 @@ draw.eic <- function(EICs, idx, RT_delta = 50, ttl = NULL,
 #'
 #' This function retrieves and processes Extracted Ion Chromatograms (EICs) based on the provided parameters.
 #' The filters argument allows inclusion and exclusion criteria to be specified for sample selection.
+#' The chromatograms are extracted with `rawEICs()`: the intensities within the exact m/z range,
+#' read from the data files.
 #'
 #' @param pth A list of paths inside the ENCORE sFSS for quick access.
 #' @param mode Measurement mode: "NP_Neg", "NP_Pos", "RP_Neg", or "RP_Pos".
 #' @param processing Processing stage: "preprocessing", "annotation", or "statistics".
 #' @param corrected Boolean indicating whether to use corrected retention times.
-#' @param mz_delta Tolerance for m/z extraction.
+#' @param mz_delta Tolerance for m/z extraction (m/z - mz_delta to m/z + mz_delta). Used when
+#'   `mz_ppm` is NULL.
+#' @param mz_ppm Tolerance for m/z extraction in ppm of the m/z (m/z +- m/z * mz_ppm / 1e6).
+#'   Default NULL: use `mz_delta`.
 #' @param RT_deltacalc Tolerance for retention time extraction. If this range is larger than the scan range, the complete range is returned.
 #' @param grouplabels Labels to select sample groups
 #' @param filters A list containing two sublists: `include` and `exclude`. 
@@ -249,7 +254,7 @@ draw.eic <- function(EICs, idx, RT_delta = 50, ttl = NULL,
 #'                 corrected = TRUE, mz_delta = 0.05, RT_deltacalc = NULL, filters = filters)
 #' print(EICs)
 getEICs <- function(pth, mode = NULL, processing = "preprocessing",
-                    corrected = TRUE, mz_delta = 0.05, RT_deltacalc = NULL,
+                    corrected = TRUE, mz_delta = 0.05, mz_ppm = NULL, RT_deltacalc = NULL,
                     grouplabels = NULL,
                     filters = list(include = list(), exclude = list()),
                     srt = "p_value", nlipids = 10, other = NULL,
@@ -308,9 +313,13 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
   
   # Set up mz and RT ranges
   EICs$df <- lipids
-  EICs$mzr <- cbind(EICs$mz - mz_delta, EICs$mz + mz_delta)
-  if (!is.null(RT_deltacalc)) {  
+  halfwidth <- if (length(mz_ppm) == 1 && !is.na(mz_ppm)) EICs$mz * mz_ppm / 1e6 else mz_delta
+  EICs$mzr <- cbind(EICs$mz - halfwidth, EICs$mz + halfwidth)
+  if (!is.null(RT_deltacalc)) {
     EICs$rtr <- cbind(EICs$RT - RT_deltacalc, EICs$RT + RT_deltacalc)
+  } else {
+    # the full retention time range of each mode, filled in below
+    EICs$rtr <- matrix(NA_real_, nrow = length(EICs$mz), ncol = 2)
   }
   
   # Extract the ion chromatograms
@@ -372,21 +381,19 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
 
     mode_indices <- which(mode == EICs$mode)
     if(testmode == FALSE) {
-      if (!is.null(RT_deltacalc)) {
-        all_eics[[mode]] <- xcms::getEIC(xset, mzrange = matrix(EICs$mzr[mode_indices, ], ncol = 2),
-                                         rtrange = matrix(EICs$rtr[mode_indices, ], ncol = 2),
-                                         sampleidx = sample_indices)
-      } else {
-        all_eics[[mode]] <- xcms::getEIC(xset, mzrange = matrix(EICs$mzr[mode_indices, ], ncol = 2),
-                                         sampleidx = sample_indices)
-        EICs$rtr <- all_eics[[mode]]@rtrange
+      if (is.null(RT_deltacalc)) {
+        EICs$rtr[mode_indices, ] <- rep(range(unlist(xset@rt$corrected[sample_indices])),
+                                        each = length(mode_indices))
       }
-      
+      all_eics[[mode]] <- rawEICs(xset, mzrange = matrix(EICs$mzr[mode_indices, ], ncol = 2),
+                                  rtrange = matrix(EICs$rtr[mode_indices, ], ncol = 2),
+                                  sampleidx = sample_indices)
+
       # Reshape so first index is lipid and second index is sample
       j <- 1
       for (i in mode_indices) {
         for (k in 1:EICs$nsamples) {
-          EICs$eics[[i]][[k]] <- all_eics[[mode]]@eic[[k]][[j]]
+          EICs$eics[[i]][[k]] <- all_eics[[mode]][[k]][[j]]
         }
         j <- j + 1
       }
@@ -410,6 +417,49 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
   return(EICs)
 }
 
+
+#' Extract Ion Chromatograms from the Data Files of an xcmsSet
+#'
+#' For every sample the data file is read once (MS1 scans, without a profile matrix), and for
+#' every m/z range the centroid intensities within that exact range are summed per scan
+#' (`xcms::rawEIC()`). `xcms::getEIC()` takes them from the profile matrix instead: bins of
+#' `profinfo(xset)$step` m/z (0.1 by default), so every range within one bin gives the same
+#' chromatogram, and building the profile matrix makes it much slower.
+#' The retention times are those of `xset@rt$corrected`, as in `xcms::getEIC()`: after retention
+#' time correction if that was applied, otherwise the raw retention times.
+#'
+#' @param xset An `xcmsSet` with local file paths (see `loadxset()`).
+#' @param mzrange Two-column matrix, one row per chromatogram: minimum and maximum m/z.
+#' @param rtrange Two-column matrix with the retention time range [s] per chromatogram, or NULL
+#'   for the full range.
+#' @param sampleidx Indices of the samples in `xset`.
+#'
+#' @return A list with one element per sample (in the order of `sampleidx`), each a list with
+#'   one two-column matrix (`rt`, `intensity`) per row of `mzrange`.
+#' @export
+#'
+rawEICs <- function(xset, mzrange, rtrange = NULL,
+                    sampleidx = seq_along(xset@filepaths)) {
+  mzrange <- matrix(mzrange, ncol = 2)
+  if (!is.null(rtrange)) rtrange <- matrix(rtrange, ncol = 2)
+  lapply(sampleidx, function(i) {
+    xr <- xcms::xcmsRaw(xset@filepaths[i], profstep = 0)
+    rt <- xset@rt$corrected[[i]]
+    if (length(rt) != length(xr@scantime)) {
+      warning(sprintf("rawEICs: %s has %d MS1 scans and %d retention times in the xcmsSet; using the retention times of the file",
+                      basename(xset@filepaths[i]), length(xr@scantime), length(rt)))
+      rt <- xr@scantime
+    }
+    lapply(seq_len(nrow(mzrange)), function(j) {
+      e <- xcms::rawEIC(xr, mzrange = mzrange[j, ])
+      m <- cbind(rt = rt[e$scan], intensity = e$intensity)
+      if (!is.null(rtrange)) {
+        m <- m[m[, "rt"] >= rtrange[j, 1] & m[, "rt"] <= rtrange[j, 2], , drop = FALSE]
+      }
+      m
+    })
+  })
+}
 
 #' Add intensities from EICs$df to EICs
 #'
@@ -659,7 +709,8 @@ readphenodata <- function(metadir, data, mode, type = "basenames") {
 #' @param grouplabels Selected sample groups. Default is NULL.
 #' @param nlipids Number of top lipids to get EICs for from the league table. Default is 10.
 #' @param stat Statistic to use. Default is "p_value".
-#' @param mz_delta Plot between mz - mz_delta and mz + mz_delta. Default is 0.05.
+#' @param mz_delta Extract between mz - mz_delta and mz + mz_delta. Default is 0.05. Used when mz_ppm is NULL.
+#' @param mz_ppm Extract between mz - mz * mz_ppm / 1e6 and mz + mz * mz_ppm / 1e6. Default is NULL (use mz_delta).
 #' @param RT_delta Plot between RT - RT_delta and RT + RT_delta. Default is 25.
 #' @param RT_deltacalc Calculate between RT - RT_delta and RT + RT_delta. Default is NULL (full RT range).
 #' @param corrected Logical. Use corrected retention times if TRUE. Default is TRUE.
@@ -679,7 +730,7 @@ readphenodata <- function(metadir, data, mode, type = "basenames") {
 makeEICplots <- function(pth, mode, processing = "preprocessing",
                          outdir = "EICs", force = FALSE, forceimg = FALSE,
                          srt = "p_value", grouplabels = NULL,
-                         nlipids = 10, stat = "p_value", mz_delta = 0.05,
+                         nlipids = 10, stat = "p_value", mz_delta = 0.05, mz_ppm = NULL,
                          RT_delta = 25, RT_deltacalc =NULL,
                          corrected = TRUE, normalised = FALSE,
                          filters = list(include = list(), exclude = list()),
@@ -727,17 +778,17 @@ makeEICplots <- function(pth, mode, processing = "preprocessing",
         print(grouplabels)
         EICs <- getEICs(pth, processing = processing, corrected = corrected,
                         grouplabels = grouplabels, 
-                        srt = srt, mz_delta = mz_delta, RT_delta = RT_deltacalc, nlipids = nlipids,
+                        srt = srt, mz_delta = mz_delta, mz_ppm = mz_ppm, RT_delta = RT_deltacalc, nlipids = nlipids,
                         filters = filters)
       } else if (processing %in% c("preprocessing","annotation")) {
         EICs <- getEICs(pth, mode = mode, processing = processing, corrected = corrected,
-                        mz_delta = mz_delta, 
+                        mz_delta = mz_delta, mz_ppm = mz_ppm, 
                         RT_delta = RT_deltacalc, other = other,
                         filters = filters)
       }
     } else {
       EICs <- getEICs(pth, processing = exported_peaks, corrected = corrected,
-                      mz_delta = mz_delta, 
+                      mz_delta = mz_delta, mz_ppm = mz_ppm, 
                       RT_delta = RT_deltacalc,
                       filters = filters)
     }
