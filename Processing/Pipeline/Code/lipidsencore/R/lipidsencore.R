@@ -759,6 +759,46 @@ initproject <- function(pth) {
 }
 
 
+#' Bioinformatician shown on the HTML pages
+#'
+#' The bioinformatician is the user of the first run under Windows (stored by
+#' initproject() in logging$Windows), so a later run under Linux (WSL, HPC
+#' cluster) does not replace it with the user name inside the container.
+#' Without a Windows run it is the current user. Name and e-mail address come
+#' from users_local.tsv in .htmlconf when that file lists the user, otherwise
+#' from users.tsv. users_local.tsv is not part of the repository: a facility
+#' can put its own list there when a project is created.
+#'
+#' @param pth - A list of paths inside the ENCORE sFSS for quick access
+#' @param logging - The run log (loaded from pth$logging)
+#' @param subject - Subject of the e-mail link
+#'
+#' @return HTML: an e-mail link with name and address, or the bare user name
+#' @export
+#'
+bioinformatician <- function(pth, logging, subject = "") {
+  user <- logging$Windows$user
+  if (is.null(user) || is.na(user) || !nzchar(user)) {
+    user <- Sys.info()[["user"]]
+  }
+  users <- NULL
+  for (file in file.path(pth$htmlconf, c("users_local.tsv", "users.tsv"))) {
+    if (file.exists(file)) {
+      tbl <- read.csv(file, sep = "\t", colClasses = "character")
+      users <- rbind(users, tbl[, c("User", "Name", "Email")])
+    }
+  }
+  if (!is.null(users)) {
+    # Windows user names are not case sensitive
+    users <- users[!is.na(users$User) & tolower(users$User) == tolower(user), , drop = FALSE]
+  }
+  if (is.null(users) || nrow(users) == 0) {
+    return(user)
+  }
+  paste0("<a href=\"mailto:", users$Email[1], "&subject=", subject, "\">",
+         users$Name[1], " &lt;", users$Email[1], "&gt;</a>")
+}
+
 
 #' Read/Write Settings File
 #'
@@ -1400,8 +1440,9 @@ read_msdatalist <- function(file, primary = TRUE, lipids = NULL, ISs = FALSE, mo
   # Add mode column
   MS_data$info <- MS_data$info %>%
     dplyr::mutate(mode = dplyr::case_when(
-      endsWith(adduct, "+") ~ paste(column, "Pos", sep = "_"),
-      endsWith(adduct, "-") ~ paste(column, "Neg", sep = "_")
+      # charge sign: the last character, also before a bracket as in [M-2H](2-)
+      grepl("\\+\\)?$", adduct) ~ paste(column, "Pos", sep = "_"),
+      grepl("-\\)?$", adduct) ~ paste(column, "Neg", sep = "_")
     ))
   
   MS_data$info[["m/z"]] <- abs(as.numeric(MS_data$info[["m/z"]]))
@@ -1861,8 +1902,9 @@ read_comparison <- function(grouplabels = NULL, srt = "p_value", top = 10, proce
   # Add mode column
   df <- df %>%
     mutate(mode = case_when(
-      endsWith(adduct, "+") ~ paste(column, "Pos", sep = "_"),
-      endsWith(adduct, "-") ~ paste(column, "Neg", sep = "_")
+      # charge sign: the last character, also before a bracket as in [M-2H](2-)
+      grepl("\\+\\)?$", adduct) ~ paste(column, "Pos", sep = "_"),
+      grepl("-\\)?$", adduct) ~ paste(column, "Neg", sep = "_")
     ))
   
   # Get RT from MS data

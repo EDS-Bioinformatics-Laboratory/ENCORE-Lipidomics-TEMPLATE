@@ -320,7 +320,11 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
   
   for (mode in unique_modes) {
     xset <- loadxset(pth, mode, corrected)
-    
+    if (is.null(xset)) {
+      stop(sprintf("getEICs: no preprocessing results for mode %s (lipids: %s); check the adduct and column of these lipids",
+                   mode, paste(EICs$name[EICs$mode %in% mode], collapse = ", ")))
+    }
+
     if (is.null(EICs$grouplabels)) {
       EICs$grouplabels <- unique(xset@phenoData$class)
     } else {
@@ -365,12 +369,7 @@ getEICs <- function(pth, mode = NULL, processing = "preprocessing",
       EICs$protein <- EICs$phenoData$Protein
       names(EICs$protein) <- EICs$phenoData$Sample.Name
     }
-    
-    if (is.null(xset)) {
-      warning(paste("Warning getEICs: No preprocessing results found for", mode))
-      return(NULL)
-    }
-    
+
     mode_indices <- which(mode == EICs$mode)
     if(testmode == FALSE) {
       if (!is.null(RT_deltacalc)) {

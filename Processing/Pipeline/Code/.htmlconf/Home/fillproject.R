@@ -80,16 +80,7 @@ fillreadme <- function(htmlfile,pth) {
                TRUE)
   }
   # Bioinformatician
-  user <- Sys.info()[["user"]]
-  users <- read.csv(paste(pth$htmlconf,"users.tsv",sep = "/"),sep = "\t")
-  users <- users %>% filter(User == user)
-  if(nrow(users) == 1) {
-    str <- paste("<a href=\"mailto:",users[1,"Email"],
-                 "&subject=",logging$project$title,"\">",
-                 users[1,"Name"]," &lt;",users[1,"Email"],"&gt;</a>",sep='')
-  } else {
-    str <- user
-  }
+  str <- bioinformatician(pth, logging, logging$project$title)
   replacetag(htmlfile,"BIOINFORMATICIAN",
              paste("<li>",str, " &mdash; Bioinformatician</li>",sep=""),
              TRUE)

@@ -21,6 +21,8 @@
 */*/\#*.*
 
 # never make these public
+# local list of bioinformaticians (name, e-mail), written when a project is created
+Processing/Pipeline/Code/.htmlconf/users_local.tsv
 
 # more irrelevant files
 
