@@ -17,6 +17,7 @@ makeEICplots(
   stat = "p_value",
   mz_delta = 0.05,
   mz_widen = NULL,
+  mz_ppm = NULL,
   RT_delta = 25,
   RT_deltacalc = NULL,
   corrected = TRUE,
@@ -47,9 +48,11 @@ makeEICplots(
 
 \item{stat}{Statistic to use. Default is "p_value".}
 
-\item{mz_delta}{Extract between mz - mz_delta and mz + mz_delta. Default is 0.05. With mz_widen only for lipids without a matching xcms peak group.}
+\item{mz_delta}{Extract between mz - mz_delta and mz + mz_delta. Default is 0.05. Not used when mz_ppm is given.}
 
-\item{mz_widen}{If not NULL: extract over the m/z range of the detected peaks of the lipid's xcms peak group, widened by this factor (see `xcms_mzranges()`). Default is NULL.}
+\item{mz_widen}{If not NULL: extract over the m/z range of the detected peaks of the lipid's xcms peak group, widened by this factor and at least every peak's m/z +- mz_ppm ppm (see `xcms_mzranges()`); needs mz_ppm. Default is NULL.}
+
+\item{mz_ppm}{Extract between m/z +- mz_ppm ppm instead of mz_delta; with mz_widen the smallest margin and the range of lipids without a matching xcms peak group. Default is NULL.}
 
 \item{RT_delta}{Plot between RT - RT_delta and RT + RT_delta. Default is 25.}
 

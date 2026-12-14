@@ -11,6 +11,7 @@ getEICs(
   corrected = TRUE,
   mz_delta = 0.05,
   mz_widen = NULL,
+  mz_ppm = NULL,
   RT_deltacalc = NULL,
   grouplabels = NULL,
   filters = list(include = list(), exclude = list()),
@@ -29,12 +30,17 @@ getEICs(
 
 \item{corrected}{Boolean indicating whether to use corrected retention times.}
 
-\item{mz_delta}{Tolerance for m/z extraction (m/z - mz_delta to m/z + mz_delta). With
-`mz_widen`, only for lipids without a matching xcms peak group (see `xcms_mzranges()`).}
+\item{mz_delta}{Tolerance for m/z extraction (m/z - mz_delta to m/z + mz_delta). Not used
+when `mz_ppm` is given.}
 
 \item{mz_widen}{If not NULL: extract each lipid over the m/z range of the detected peaks of
-its xcms peak group, widened by this factor around its centre (`xcms_mzranges()`).
-Default NULL: m/z +- mz_delta for every lipid.}
+its xcms peak group, widened by this factor around its centre and at least the m/z of
+every detected peak +- `mz_ppm` ppm (`xcms_mzranges()`); needs `mz_ppm`.
+Default NULL: the same m/z range for every lipid (`mz_ppm` or `mz_delta`).}
+
+\item{mz_ppm}{Tolerance for m/z extraction in ppm (m/z +- mz_ppm ppm), instead of `mz_delta`.
+With `mz_widen` the smallest margin and the range of lipids without a matching xcms peak
+group. Default NULL.}
 
 \item{RT_deltacalc}{Tolerance for retention time extraction. If this range is larger than the scan range, the complete range is returned.}
 

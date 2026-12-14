@@ -9,14 +9,14 @@ xcms_mzranges(
   mz,
   rt,
   widen = 1.5,
-  mz_delta = 0.0025,
+  mz_ppm = 2,
   mz_tol = 0.001,
   rt_tol = 2,
   min_peaks = 3
 )
 }
 \arguments{
-\item{xset}{An `xcmsSet` with peak groups, or NULL (then every range is m/z +- `mz_delta`).}
+\item{xset}{An `xcmsSet` with peak groups, or NULL (then every range is m/z +- `mz_ppm` ppm).}
 
 \item{mz}{Numeric vector with the m/z values.}
 
@@ -24,7 +24,8 @@ xcms_mzranges(
 
 \item{widen}{Factor by which the m/z range of the detected peaks is widened. Default 1.5.}
 
-\item{mz_delta}{Half width of the range when there is no matching group. Default 0.0025.}
+\item{mz_ppm}{Half width in ppm: the smallest margin around the m/z of every detected peak,
+and the range m/z +- `mz_ppm` ppm when there is no matching group. Default 2.}
 
 \item{mz_tol, rt_tol}{Largest difference in m/z and retention time [s] with the median of a
 peak group. Defaults 0.001 and 2.}
@@ -32,9 +33,9 @@ peak group. Defaults 0.001 and 2.}
 \item{min_peaks}{Fewest detected peaks for using the range of the group. Default 3.}
 }
 \value{
-A data frame with one row per m/z: `mz`, `RT`, `mzmin`, `mzmax`, `ppm` (width of the
-  range), `group` (index in `xset@groups`, NA without a match), `peaks` (detected peaks of the
-  group) and `source` ("xcms" or "mz_delta").
+A data frame with one row per m/z: `mz`, `RT`, `mzmin`, `mzmax`, `ppm` (full width of
+  the range), `group` (index in `xset@groups`, NA without a match), `peaks` (detected peaks of
+  the group) and `source` ("xcms" or "mz_ppm").
 }
 \description{
 For every m/z and retention time (as in MS_data: the median m/z and retention time of an
@@ -42,6 +43,8 @@ xcms peak group) the matching peak group of `xset` is looked up: the nearest gro
 `mz_tol` and `rt_tol`. Its m/z range is that of its detected peaks (filled peaks have no m/z
 range of their own): from the smallest `mzmin` to the largest `mzmax`, the m/z values of the
 centroids the peaks were built from, over all samples. This range is widened by the factor
-`widen` around its centre. Without a matching group, or with fewer than `min_peaks` detected
-peaks, the range is m/z +- `mz_delta`.
+`widen` around its centre, and extended where needed to cover the m/z of every detected peak
++- `mz_ppm` ppm, so that a narrow range never becomes narrower than the mass accuracy.
+Without a matching group, or with fewer than `min_peaks` detected peaks, the range is
+m/z +- `mz_ppm` ppm.
 }
