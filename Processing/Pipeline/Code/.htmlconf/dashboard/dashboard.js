@@ -436,14 +436,18 @@
       return j === 0 ? "x" : "x" + (j + 1);
     }
 
-    function buildLayout(combos) {
+    function buildLayout(combos, height) {
       const N = combos.length;
-      const gap = N > 1 ? (isEIC ? 0.09 : 0.04) : 0;
+      const margin = {l: 70, r: 20, t: state.colorby === "runorder" ? 50 : 20, b: 50};
+      // gap between the plots in pixels (room for the tick labels of each x axis of the EICs),
+      // as a fraction of the plot area; a fixed fraction became negative heights with many plots
+      const gapPx = isEIC ? 45 : 20;
+      const gap = N > 1 ? gapPx / Math.max(height - margin.t - margin.b, 1) : 0;
       const layout = {
         uirevision: plotDiv.id + "|" + state.mode + "|" +
                     combos.map(c => c.signal + c.rt).join(","),
         hovermode: "closest",
-        margin: {l: 70, r: 20, t: state.colorby === "runorder" ? 50 : 20, b: 50},
+        margin: margin,
         shapes: [],
         legend: {
           title: {text: state.colorby === "grouped" ? "Group" :
@@ -469,7 +473,7 @@
       combos.forEach((c, i) => {
         const axis = i === 0 ? "yaxis" : "yaxis" + (i + 1);
         // equal heights, a gap between the plots
-        const h = (1 - gap * (N - 1)) / N;
+        const h = Math.max((1 - gap * (N - 1)) / N, 0.001);
         const top = 1 - i * (h + gap);
         const bottom = Math.max(0, top - h);
         layout[axis] = {domain: [bottom, top], anchor: xaxisName(combos, i),
@@ -546,8 +550,9 @@
       message(null);
 
       const N = built.combos.length;
-      plotDiv.style.height = Math.max(window.innerHeight - 230, 450, N * 170) + "px";
-      const layout = buildLayout(built.combos);
+      const height = Math.max(window.innerHeight - 230, 450, N * 170);
+      plotDiv.style.height = height + "px";
+      const layout = buildLayout(built.combos, height);
       const config = {responsive: true, displaylogo: false,
                       toImageButtonOptions: {filename: (cfg.id || "plot") + "_" + state.mode}};
 
