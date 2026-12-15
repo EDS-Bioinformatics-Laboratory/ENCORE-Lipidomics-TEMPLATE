@@ -1,0 +1,20 @@
+<!-- Dashboard page body: written by writedashboard() (lipidsencore/R/dashboard.R) -->
+<style>
+ .plot-navbar .dropdown-menu { max-height: 70vh; overflow-y: auto; }
+ .plot-navbar .dropdown-item.active { background-color: var(--bs-primary-bg-subtle); color: var(--bs-emphasis-color); }
+ .plot-navbar .dropdown-item.active::before { content: "\2713\00a0"; }
+ .plot-navbar .dropdown-item:not(.active)::before { content: "\00a0\00a0\00a0"; }
+ .plot-navbar .dropdown-item.action::before { content: ""; }
+ .plotly-chart { width: 100%; height: calc(100vh - 230px); min-height: 450px; }
+</style>
+
+<div id="dashboard" class="mt-2"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@3.2.0/plotly.min.js"></script>
+<!-- DATASCRIPTS --><!-- DATASCRIPTS -->
+<script src="<!-- HTMLCONF --><!-- HTMLCONF -->/dashboard/dashboard.js"></script>
+<script>
+ document.addEventListener("DOMContentLoaded", function () {
+     Dashboard.createPlot("dashboard", <!-- PLOTCONFIG -->{}<!-- PLOTCONFIG -->);
+ });
+</script>

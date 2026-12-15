@@ -1213,20 +1213,26 @@ fillnavblock <- function(pth, activate, nav = "navdefault", rootpath = NULL) {
   # Get list of processing directories excluding some specific ones
   processingdirs <- setdiff(
     list.dirs(pth$Processing, recursive = FALSE, full.names = FALSE),
-    c("0_SoftwareEnvironment", startdirs)
+    c("0_SoftwareEnvironment", "Dashboard", startdirs)
   )
-  
+
   # Ensure that start directories are included if they exist
   idx <- dir.exists(file.path(pth$Processing, startdirs))
   processingdirs <- c(startdirs[idx], processingdirs)
-  
-  # Fill processing navigation content
+
+  # Fill processing navigation content; the Dashboard menu comes after the Lipids Pipeline
   processing_nav_content <- ""
   for (processing in processingdirs) {
     processing_nav_content <- paste(
       processing_nav_content,
       fillprocessingnav(processing, pth, activate = activate, rootpath = rootpath)
     )
+    if (processing == "Pipeline") {
+      processing_nav_content <- paste(
+        processing_nav_content,
+        filldashboardnav(pth, activate = activate, rootpath = rootpath)
+      )
+    }
   }
   navblock <- replacetag(navblock, "PROCESSINGNAVS", processing_nav_content, rmtags = TRUE, fromfile = FALSE)
   

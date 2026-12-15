@@ -12,6 +12,12 @@ navblock <- read_file(paste(pth$htmlconf,"/navdefault.html",sep=""))
 
 if(1){
   readme_verbose <- FALSE
+
+  # DASHBOARD (first, so that the other pages get its menu): interactive TICs,
+  # retention time correction and internal standard EICs from the saved results
+  tryCatch(writedashboard(pth),
+           error = function(e) warning("writedashboard stopped: ", conditionMessage(e),
+                                       call. = FALSE, immediate. = TRUE))
   # writehome(pth)
   #writepipeline(pth)
   #writeresults(pth)
